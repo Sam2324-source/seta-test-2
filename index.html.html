@@ -1,0 +1,809 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta http-equiv="content-type" content="text/html; charset=UTF-8">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1">
+<title>SETA — SPARK Engine Test Application</title>
+<link rel="preconnect" href="https://fonts.googleapis.com/">
+<link href="SETA%20%E2%80%94%20SPARK%20Engine%20Test%20Application_files/css2_9o4z.css" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0A0F1E;
+    --panel:#111A2E;
+    --panel-2:#182342;
+    --panel-3:#1F2C4E;
+    --line:#2A3860;
+    --gold:#D9A94E;
+    --gold-dim:#8a7440;
+    --saffron:#FF9933;
+    --igreen:#178a4c;
+    --paper:#F2EEE1;
+    --text:#ECE8DA;
+    --muted:#8C93AC;
+    --danger:#E15C5C;
+    --danger-dim:#3a2226;
+    --success:#33A876;
+    --success-dim:#1c3329;
+    --radius:14px;
+    --shadow: 0 10px 30px rgba(0,0,0,0.35);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:
+      radial-gradient(1100px 600px at 85% -10%, rgba(217,169,78,0.10), transparent 60%),
+      radial-gradient(900px 500px at -10% 110%, rgba(23,138,76,0.10), transparent 60%),
+      var(--bg);
+    color:var(--text);
+    font-family:'Inter',sans-serif;
+    min-height:100vh;
+    -webkit-font-smoothing:antialiased;
+  }
+  .stars{
+    position:fixed; inset:0; pointer-events:none; z-index:0; opacity:0.5;
+    background-image:
+      radial-gradient(1.5px 1.5px at 20% 30%, rgba(236,232,218,0.5), transparent),
+      radial-gradient(1.5px 1.5px at 70% 65%, rgba(236,232,218,0.35), transparent),
+      radial-gradient(1px 1px at 40% 80%, rgba(236,232,218,0.4), transparent),
+      radial-gradient(1px 1px at 90% 20%, rgba(236,232,218,0.3), transparent),
+      radial-gradient(1.5px 1.5px at 55% 10%, rgba(236,232,218,0.4), transparent),
+      radial-gradient(1px 1px at 15% 60%, rgba(236,232,218,0.3), transparent);
+    background-repeat:no-repeat;
+  }
+  .app{
+    position:relative; z-index:1;
+    max-width:640px; margin:0 auto; padding:20px 16px 64px;
+    min-height:100vh; display:flex; flex-direction:column;
+  }
+  .brandbar{
+    display:flex; align-items:center; gap:12px; padding:6px 2px 22px;
+  }
+  .orb{
+    width:38px; height:38px; border-radius:50%;
+    border:1.5px solid var(--gold);
+    display:flex; align-items:center; justify-content:center;
+    position:relative; flex:none;
+    background:radial-gradient(circle at 35% 30%, rgba(217,169,78,0.35), transparent 60%);
+  }
+  .orb::before{
+    content:''; position:absolute; inset:-6px;
+    border:1px solid var(--gold-dim); border-radius:50%; opacity:0.6;
+    animation: spin 14s linear infinite;
+    border-top-color:var(--saffron); border-bottom-color:var(--igreen);
+  }
+  .orb-dot{width:6px;height:6px;border-radius:50%;background:var(--gold);}
+  @keyframes spin{ to{ transform:rotate(360deg);} }
+  .brand-text .k{
+    font-family:'Sora',sans-serif; font-weight:800; font-size:19px; letter-spacing:0.5px; color:var(--paper);
+  }
+  .brand-text .s{
+    font-size:11px; color:var(--muted); letter-spacing:1.6px; text-transform:uppercase; margin-top:1px;
+  }
+  .tricolore{
+    height:3px; width:100%; border-radius:2px; margin-top:16px;
+    background:linear-gradient(90deg,var(--saffron) 0 33%, var(--paper) 33% 66%, var(--igreen) 66% 100%);
+    opacity:0.85;
+  }
+  .steps{
+    display:flex; align-items:center; gap:6px; margin:20px 2px 8px; justify-content:space-between;
+  }
+  .step{
+    flex:1; display:flex; flex-direction:column; align-items:center; gap:6px; font-size:10px; color:var(--muted); text-transform:uppercase; letter-spacing:0.6px;
+  }
+  .step .dot{
+    width:9px;height:9px;border-radius:50%; background:var(--panel-3); border:1.5px solid var(--line);
+    transition:all .3s ease;
+  }
+  .step.active .dot{ background:var(--gold); border-color:var(--gold); box-shadow:0 0 0 4px rgba(217,169,78,0.15); }
+  .step.done .dot{ background:var(--success); border-color:var(--success); }
+  .step.active{ color:var(--paper); }
+  .steprule{ flex:1; height:1px; background:var(--line); margin-top:-14px; }
+
+  .card{
+    background:linear-gradient(180deg, var(--panel-2), var(--panel));
+    border:1px solid var(--line); border-radius:var(--radius);
+    padding:22px 20px; box-shadow:var(--shadow);
+    animation: rise .35s ease;
+  }
+  @keyframes rise{ from{opacity:0; transform:translateY(8px);} to{opacity:1; transform:translateY(0);} }
+  .hidden{ display:none !important; }
+
+  h1.page-title{
+    font-family:'Sora',sans-serif; font-size:20px; font-weight:700; margin:0 0 4px; color:var(--paper);
+  }
+  p.page-sub{ margin:0 0 18px; color:var(--muted); font-size:13.5px; line-height:1.5; }
+
+  .tabs{ display:flex; gap:8px; margin-bottom:18px; background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:4px; }
+  .tab-btn{
+    flex:1; padding:9px 0; border:none; background:transparent; color:var(--muted);
+    font-family:'Inter'; font-weight:600; font-size:13px; border-radius:7px; cursor:pointer; letter-spacing:0.2px;
+  }
+  .tab-btn.active{ background:var(--panel-3); color:var(--paper); box-shadow:inset 0 0 0 1px var(--line); }
+
+  label{ display:block; font-size:12px; color:var(--muted); margin:14px 0 6px; letter-spacing:0.3px; }
+  label:first-of-type{ margin-top:0; }
+  input[type=text], input[type=email], input[type=password], input[type=date], select{
+    width:100%; padding:12px 13px; background:var(--panel); border:1px solid var(--line);
+    border-radius:9px; color:var(--text); font-family:'Inter'; font-size:14.5px; outline:none;
+    transition:border-color .2s;
+  }
+  input:focus, select:focus{ border-color:var(--gold); }
+  input::placeholder{ color:#5C6785; }
+
+  .row2{ display:flex; gap:10px; }
+  .row2 > div{ flex:1; }
+
+  .btn{
+    width:100%; padding:13px 16px; border-radius:9px; border:none; cursor:pointer;
+    font-family:'Sora',sans-serif; font-weight:700; font-size:14px; letter-spacing:0.3px;
+    margin-top:20px; transition:transform .12s ease, filter .2s ease;
+  }
+  .btn:active{ transform:scale(0.98); }
+  .btn-primary{ background:linear-gradient(135deg, var(--gold), #c68f3a); color:#1a1305; }
+  .btn-primary:hover{ filter:brightness(1.08); }
+  .btn-ghost{ background:transparent; border:1px solid var(--line); color:var(--text); }
+  .btn-outline{ background:transparent; border:1px solid var(--gold-dim); color:var(--gold); }
+  .btn:disabled{ opacity:0.45; cursor:not-allowed; }
+
+  .captcha-wrap{ display:flex; gap:10px; align-items:center; }
+  canvas#captchaCanvas{ border-radius:9px; border:1px solid var(--line); background:#0d1424; flex:none; }
+  .icon-btn{
+    width:44px; height:44px; border-radius:9px; border:1px solid var(--line); background:var(--panel);
+    color:var(--gold); font-size:16px; cursor:pointer; flex:none;
+  }
+
+  .checklist{ list-style:none; margin:10px 0 0; padding:0; display:grid; grid-template-columns:1fr 1fr; gap:6px 10px; }
+  .checklist li{ font-size:11.5px; color:var(--muted); display:flex; align-items:center; gap:6px; }
+  .checklist li .mark{ width:14px; height:14px; border-radius:50%; border:1.4px solid var(--line); flex:none; display:flex; align-items:center; justify-content:center; font-size:9px; }
+  .checklist li.ok{ color:var(--success); }
+  .checklist li.ok .mark{ background:var(--success); border-color:var(--success); color:#04150d; }
+
+  .msg{ font-size:12.5px; margin-top:12px; padding:9px 11px; border-radius:8px; display:none; }
+  .msg.show{ display:block; }
+  .msg.err{ background:var(--danger-dim); color:#ff9d9d; border:1px solid #5a2a2a; }
+  .msg.ok{ background:var(--success-dim); color:#8fe3c1; border:1px solid #245a41; }
+
+  .team-toggle{ display:flex; gap:10px; }
+  .team-box{
+    flex:1; padding:12px; border:1px solid var(--line); border-radius:9px; background:var(--panel);
+    display:flex; align-items:center; gap:9px; cursor:pointer; font-size:13.5px; font-weight:600;
+  }
+  .team-box .sq{ width:16px; height:16px; border-radius:4px; border:1.6px solid var(--muted); flex:none; }
+  .team-box.selected{ border-color:var(--gold); background:var(--panel-3); }
+  .team-box.selected .sq{ background:var(--gold); border-color:var(--gold); }
+
+  .timer-bar{
+    display:flex; align-items:center; justify-content:space-between; gap:12px;
+    background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:10px 14px; margin-bottom:16px;
+  }
+  .timer-bar .lbl{ font-size:11px; color:var(--muted); text-transform:uppercase; letter-spacing:1px; }
+  .timer-bar .val{ font-family:'JetBrains Mono',monospace; font-size:18px; font-weight:700; color:var(--paper); }
+  .timer-bar .val.warn{ color:var(--danger); }
+
+  .qcount{ font-size:11px; color:var(--muted); text-transform:uppercase; letter-spacing:1px; margin-bottom:2px; }
+
+  .question{ border-top:1px solid var(--line); padding:18px 0; }
+  .question:first-child{ border-top:none; padding-top:2px; }
+  .qhead{ display:flex; gap:10px; margin-bottom:12px; }
+  .qnum{
+    font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--gold); background:rgba(217,169,78,0.1);
+    border:1px solid var(--gold-dim); border-radius:6px; padding:2px 7px; height:fit-content; flex:none;
+  }
+  .qtext{ font-size:14.5px; line-height:1.5; color:var(--paper); font-weight:500; }
+  .opt{
+    display:flex; align-items:center; gap:10px; padding:10px 12px; margin-bottom:8px;
+    border:1px solid var(--line); border-radius:9px; background:var(--panel); cursor:pointer; font-size:13.5px;
+    transition:border-color .15s, background .15s;
+  }
+  .opt:hover{ border-color:var(--gold-dim); }
+  .opt.selected{ border-color:var(--gold); background:var(--panel-3); }
+  .opt .mark{
+    width:18px; height:18px; flex:none; border:1.6px solid var(--muted); display:flex; align-items:center; justify-content:center; font-size:10px;
+  }
+  .opt.scq .mark{ border-radius:50%; }
+  .opt.mcq .mark{ border-radius:5px; }
+  .opt.selected .mark{ background:var(--gold); border-color:var(--gold); color:#1a1305; }
+  .opt .oletter{ font-family:'JetBrains Mono',monospace; color:var(--gold); font-weight:700; flex:none; width:14px; }
+
+  .partlabel{
+    font-family:'Sora',sans-serif; font-size:12px; color:var(--saffron); text-transform:uppercase; letter-spacing:1.4px; margin-bottom:2px; font-weight:700;
+  }
+  .partsub{ font-size:11.5px; color:var(--muted); margin-bottom:16px; }
+
+  .correcting{
+    display:flex; flex-direction:column; align-items:center; text-align:center; padding:40px 10px;
+  }
+  .aryabhata-ring{ width:84px; height:84px; position:relative; margin-bottom:22px; }
+  .aryabhata-ring .r1,.aryabhata-ring .r2,.aryabhata-ring .r3{
+    position:absolute; inset:0; border-radius:50%; border:1.4px solid transparent;
+  }
+  .aryabhata-ring .r1{ border-top-color:var(--gold); border-bottom-color:var(--gold); animation:spin 2.4s linear infinite; }
+  .aryabhata-ring .r2{ inset:12px; border-left-color:var(--saffron); border-right-color:var(--saffron); animation:spin 1.7s linear infinite reverse; }
+  .aryabhata-ring .r3{ inset:24px; border-top-color:var(--igreen); animation:spin 3.1s linear infinite; }
+  .aryabhata-ring .core{ position:absolute; inset:34px; border-radius:50%; background:var(--gold); box-shadow:0 0 18px rgba(217,169,78,0.6); }
+  .correcting .who{ font-family:'Sora'; font-weight:700; color:var(--paper); font-size:15px; }
+  .correcting .what{ font-size:12.5px; color:var(--muted); margin-top:4px; }
+
+  .score-hero{ text-align:center; padding:6px 0 22px; }
+  .score-num{ font-family:'JetBrains Mono',monospace; font-size:52px; font-weight:700; color:var(--gold); line-height:1; }
+  .score-den{ font-size:13px; color:var(--muted); margin-top:2px; }
+  .score-pct{ display:inline-block; margin-top:10px; padding:4px 12px; border-radius:20px; font-family:'JetBrains Mono'; font-weight:700; font-size:13px; }
+
+  .results-grid{ display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:6px; }
+  .result-col{ border-radius:10px; padding:12px; border:1px solid var(--line); }
+  .result-col.good{ background:rgba(51,168,118,0.07); border-color:#245a41; }
+  .result-col.bad{ background:rgba(225,92,92,0.06); border-color:#5a2a2a; }
+  .result-col h3{ font-family:'Sora'; font-size:12px; margin:0 0 10px; display:flex; align-items:center; gap:6px; letter-spacing:0.4px; }
+  .result-col.good h3{ color:var(--success); }
+  .result-col.bad h3{ color:var(--danger); }
+  .result-item{ display:flex; align-items:center; gap:8px; font-size:12.5px; padding:5px 0; color:var(--text); border-bottom:1px dashed rgba(255,255,255,0.06); }
+  .result-item:last-child{ border-bottom:none; }
+  .result-item .ico{ font-size:12px; flex:none; }
+  .result-col.good .ico{ color:var(--success); }
+  .result-col.bad .ico{ color:var(--danger); }
+  .result-item .qn{ font-family:'JetBrains Mono'; color:var(--muted); flex:none; }
+  .empty-note{ font-size:12px; color:var(--muted); font-style:italic; }
+
+  .footer-note{ text-align:center; font-size:11px; color:var(--muted); margin-top:26px; line-height:1.6; }
+  .footer-note b{ color:var(--gold); }
+
+  @media (max-width:420px){
+    .score-num{ font-size:44px; }
+    .checklist{ grid-template-columns:1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="stars"></div>
+<div class="app">
+
+  <div class="brandbar">
+    <div class="orb"><div class="orb-dot"></div></div>
+    <div class="brand-text">
+      <div class="k">SETA</div>
+      <div class="s">SPARK Engine Test Application</div>
+    </div>
+  </div>
+  <div class="tricolore"></div>
+
+  <div class="steps" id="stepTracker">
+    <div class="step active" data-step="auth"><div class="dot"></div>Connect</div>
+    <div class="steprule"></div>
+    <div class="step" data-step="details"><div class="dot"></div>Details</div>
+    <div class="steprule"></div>
+    <div class="step" data-step="part1"><div class="dot"></div>Part I</div>
+    <div class="steprule"></div>
+    <div class="step" data-step="part2"><div class="dot"></div>Part II</div>
+    <div class="steprule"></div>
+    <div class="step" data-step="result"><div class="dot"></div>Result</div>
+  </div>
+
+  <!-- ============ SCREEN: AUTH ============ -->
+  <div class="card" id="screen-auth">
+    <div class="tabs">
+      <button class="tab-btn active" id="tabSignIn">Sign in</button>
+      <button class="tab-btn" id="tabSignUp">Sign up</button>
+    </div>
+
+    <!-- SIGN IN -->
+    <div id="panelSignIn">
+      <h1 class="page-title">Welcome back</h1>
+      <p class="page-sub">Sign in with the ID and password you created.</p>
+      <label>User ID</label>
+      <input type="text" id="siId" placeholder="e.g. nizam_dev">
+      <label>Password</label>
+      <input type="password" id="siPw" placeholder="••••••••">
+      <div class="msg" id="siMsg"></div>
+      <button class="btn btn-primary" id="btnSignIn">Sign in</button>
+    </div>
+
+    <!-- SIGN UP STEP A -->
+    <div id="panelSignUpA" class="hidden">
+      <h1 class="page-title">Create your account</h1>
+      <p class="page-sub">Step 1 of 2 — verify your email with the security code.</p>
+      <label>Email ID</label>
+      <input type="email" id="suEmail" placeholder="you@example.com">
+      <label>Security code</label>
+      <div class="captcha-wrap">
+        <canvas id="captchaCanvas" width="150" height="46"></canvas>
+        <button class="icon-btn" id="btnRefreshCaptcha" title="Refresh code">⟳</button>
+      </div>
+      <input type="text" id="captchaInput" placeholder="Type the code above" style="margin-top:10px;">
+      <div class="msg" id="suaMsg"></div>
+      <button class="btn btn-primary" id="btnSignUpNext">Continue</button>
+    </div>
+
+    <!-- SIGN UP STEP B -->
+    <div id="panelSignUpB" class="hidden">
+      <h1 class="page-title">Choose your credentials</h1>
+      <p class="page-sub">Step 2 of 2 — pick a user ID and a strong password.</p>
+      <label>User ID</label>
+      <input type="text" id="suId" placeholder="Choose a user ID">
+      <label>Password</label>
+      <input type="password" id="suPw" placeholder="Create a password">
+      <ul class="checklist" id="pwChecklist">
+        <li data-rule="len"><span class="mark">✓</span>8+ characters</li>
+        <li data-rule="lower"><span class="mark">✓</span>Lowercase letter</li>
+        <li data-rule="upper"><span class="mark">✓</span>Uppercase letter</li>
+        <li data-rule="num"><span class="mark">✓</span>Number</li>
+        <li data-rule="special"><span class="mark">✓</span>Special character</li>
+      </ul>
+      <label>Confirm password</label>
+      <input type="password" id="suPw2" placeholder="Re-enter password">
+      <div class="msg" id="subMsg"></div>
+      <button class="btn btn-primary" id="btnCreateAccount">Create account</button>
+      <button class="btn btn-ghost" id="btnBackToA">Back</button>
+    </div>
+  </div>
+
+  <!-- ============ SCREEN: DETAILS ============ -->
+  <div class="card hidden" id="screen-details">
+    <div class="partlabel">Sprint 5 · Evaluation</div>
+    <h1 class="page-title">SPARK Engine Test Application — Sprint 5</h1>
+    <p class="page-sub">Duration: 10 minutes · Fill in your details to begin.</p>
+
+    <label>Name</label>
+    <input type="text" id="dName" placeholder="Your full name">
+
+    <label>Team</label>
+    <div class="team-toggle">
+      <div class="team-box" id="teamSho" data-team="TEAM SHO"><div class="sq"></div>TEAM SHO</div>
+      <div class="team-box" id="teamAn" data-team="TEAM AN/NA"><div class="sq"></div>TEAM AN/NA</div>
+    </div>
+
+    <div class="row2">
+      <div>
+        <label>Date</label>
+        <input type="date" id="dDate" value="2026-07-01">
+      </div>
+      <div>
+        <label>Time</label>
+        <div class="row2">
+          <select id="dHour"><option value="0">00</option><option value="1" selected="selected">01</option><option value="2">02</option><option value="3">03</option><option value="4">04</option><option value="5">05</option><option value="6">06</option><option value="7">07</option><option value="8">08</option><option value="9">09</option><option value="10">10</option><option value="11">11</option><option value="12">12</option><option value="13">13</option><option value="14">14</option><option value="15">15</option><option value="16">16</option><option value="17">17</option><option value="18">18</option><option value="19">19</option><option value="20">20</option><option value="21">21</option><option value="22">22</option><option value="23">23</option></select>
+          <select id="dMin"><option value="0">00</option><option value="5">05</option><option value="10">10</option><option value="15">15</option><option value="20">20</option><option value="25" selected="selected">25</option><option value="30">30</option><option value="35">35</option><option value="40">40</option><option value="45">45</option><option value="50">50</option><option value="55">55</option></select>
+        </div>
+      </div>
+    </div>
+
+    <div class="msg" id="detailsMsg"></div>
+    <button class="btn btn-primary" id="btnStartTest">Begin test — I. MCQ, II. Multiple Response</button>
+  </div>
+
+  <!-- ============ SCREEN: PART I ============ -->
+  <div class="card hidden" id="screen-part1">
+    <div class="timer-bar">
+      <div><div class="lbl">Time remaining</div><div class="val" id="timerVal">10:00</div></div>
+      <div><div class="lbl" style="text-align:right;">Progress</div><div class="qcount" id="p1Progress" style="text-align:right;">0 / 10</div></div>
+    </div>
+    <div class="partlabel">Part I — SCQ</div>
+    <p class="partsub">Single Choice Question — select the one correct answer for each item.</p>
+    <div id="part1Questions"></div>
+    <button class="btn btn-primary" id="btnToPart2" disabled="disabled">Continue to Part II</button>
+  </div>
+
+  <!-- ============ SCREEN: PART II ============ -->
+  <div class="card hidden" id="screen-part2">
+    <div class="timer-bar">
+      <div><div class="lbl">Time remaining</div><div class="val" id="timerVal2">10:00</div></div>
+      <div><div class="lbl" style="text-align:right;">Progress</div><div class="qcount" id="p2Progress" style="text-align:right;">0 / 10</div></div>
+    </div>
+    <div class="partlabel">Part II — MCQ</div>
+    <p class="partsub">Multiple Response — select all correct answers for each item.</p>
+    <div id="part2Questions"></div>
+    <button class="btn btn-primary" id="btnSubmitTest" disabled="disabled">Submit for correction</button>
+  </div>
+
+  <!-- ============ SCREEN: CORRECTING ============ -->
+  <div class="card hidden" id="screen-correcting">
+    <div class="correcting">
+      <div class="aryabhata-ring"><div class="r1"></div><div class="r2"></div><div class="r3"></div><div class="core"></div></div>
+      <div class="who">Aryabhata is correcting your test</div>
+      <div class="what">Cross-checking 20 responses against the answer key…</div>
+    </div>
+  </div>
+
+  <!-- ============ SCREEN: RESULT ============ -->
+  <div class="card hidden" id="screen-result">
+    <div class="partlabel" id="resultCandidate">Result</div>
+    <p class="partsub" id="resultMeta"></p>
+    <div class="score-hero">
+      <div class="score-num" id="scoreNum">0</div>
+      <div class="score-den">out of 20 correct</div>
+      <div class="score-pct" id="scorePct">0%</div>
+    </div>
+    <div class="results-grid">
+      <div class="result-col good">
+        <h3>✓ Correct answers</h3>
+        <div id="colCorrect"></div>
+      </div>
+      <div class="result-col bad">
+        <h3>✗ Wrong answers</h3>
+        <div id="colWrong"></div>
+      </div>
+    </div>
+    <button class="btn btn-outline" id="btnRestart">Take another attempt</button>
+  </div>
+
+  <div class="footer-note">Corrected by <b>Aryabhata</b> — SETA AI evaluation agent · SPARK Engine, Sprint 5</div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  // ---------- In-memory data store (front-end only prototype, no server) ----------
+  const DB = { users: {} }; // id -> {email, password}
+  let session = { userId:null, email:null };
+
+  // ---------- Question bank ----------
+  const PART1 = [
+    {n:1, text:"What means AGI?", opts:{A:"Artificial Growing Intelligence",B:"Artificial Generative Intelligence",C:"Artificial General Intelligence",D:"Artificial Generated Intelligence"}, correct:"C"},
+    {n:2, text:"What means ASI?", opts:{A:"Artificial Sonic Intelligence",B:"Artificial Super Intelligence",C:"Artificial Supersonic Intelligence",D:"Artificial Superseeded Intelligence"}, correct:"B"},
+    {n:3, text:"What means AEO?", opts:{A:"Anthropic Ecosystem Optimization",B:"Anthropic Engine Optimization",C:"Answer Ecosystem Optimization",D:"Answer Engine Optimization"}, correct:"D"},
+    {n:4, text:"In Prompting techniques, what means PEX?", opts:{A:"Prompt / Example / Expected output",B:"Prompt / Example / Expected outcome",C:"Purpose / Example / Expected output",D:"Purpose / Example / Expected outcome"}, correct:"C"},
+    {n:5, text:"What means DNS?", opts:{A:"Domain Neural System",B:"Domain Neuro System",C:"Domain Naming System",D:"Domain Name System"}, correct:"D"},
+    {n:6, text:"Can you find Web browsers from the below list?", opts:{A:"JS, HTML, PHP, CSS",B:"Avast, AVG, McAfee, Norton",C:"Chrome, Edge, Firefox, Safari",D:"Bitdefender, Kaspersky, Avira, ESET NOD32"}, correct:"C"},
+    {n:7, text:"What means the “s” in “https”?", opts:{A:"safe",B:"security",C:"secure",D:"safety"}, correct:"C"},
+    {n:8, text:"Who discovers opportunities, validates ideas, understands emerging technologies, and identifies the future before it happens?", opts:{A:"Captain",B:"Scout",C:"Builder",D:"All the three of them"}, correct:"B"},
+    {n:9, text:"Who transforms ideas into intelligent products, agents and infrastructures that create real-world impact at scale?", opts:{A:"Captain",B:"Scout",C:"Builder",D:"All the three of them"}, correct:"C"},
+    {n:10, text:"Who orchestrates people, AI, and systems to achieve extraordinary outcomes that individuals cannot achieve alone?", opts:{A:"Captain",B:"Scout",C:"Builder",D:"All the three of them"}, correct:"A"}
+  ];
+
+  const PART2 = [
+    {n:11, text:"Which information mentioned below are related to FastAPI?", opts:{A:"A modern, high-performance Python framework used to build APIs quickly and efficiently",B:"A modern, high-performance Python framework used to check APIs quickly and efficiently",C:"Fast to develop (we can build APIs with very little code)",D:"Fast to run (one of the fastest Python web frameworks, thanks to asynchronous programming)"}, correct:["A","C","D"]},
+    {n:12, text:"Which are the best free AI Chatbots on your mobile in June 2026?", opts:{A:"ChatGPT, Perplexity, DeepSeek, Claude",B:"Mistral, Copilot, Kimi, Pi, ElevenLabs",C:"Capcut, Clipchamp, Alphasignal, Manus",D:"Qwen, Grok, Suno, Notion, Gemini"}, correct:["A","B","D"]},
+    {n:13, text:"Which information mentioned below are related to Opencode?", opts:{A:"OpenCode is not an open-source AI coding agent",B:"OpenCode helps developers write, edit, debug, explain, and manage code",C:"OpenCode cannot run in your terminal, as a desktop application, or as an IDE extension",D:"OpenCode supports many leading AI models instead of locking you into one provider"}, correct:["B","D"]},
+    {n:14, text:"What are the two different working modes in OpenCode that help develop software more effectively?", opts:{A:"Plan",B:"Review",C:"Test",D:"Build"}, correct:["A","D"]},
+    {n:15, text:"What are the benefits of the SPARK ENGINE Team Commitment Agreement?", opts:{A:"Be part of a skilled and knowledgeable professionals network",B:"Learn Technical/Hard skills and soft skills through challenging projects within a period of one year",C:"Helping / guiding / assisting / advising each other",D:"Develop the T-shaped engineer vision (broad knowledge and deep expertise)"}, correct:["A","B","C","D"]},
+    {n:16, text:"What means SETA?", opts:{A:"Spart Engine Testing Application",B:"Spark Engine Test Aptitude",C:"Spark Engine Test Application",D:"Spark Engine Testing Aptitude"}, correct:["C"]},
+    {n:17, text:"In the options given below, identify which one/s is/are related to a laptop's motherboard?", opts:{A:"DBMS, SQL Lite",B:"CPU, SSD",C:"GPU, RAM",D:"CSS, IDE"}, correct:["B","C"]},
+    {n:18, text:"Which of the following are databases?", opts:{A:"MySQL",B:"PostgreSQL",C:"MongoDB",D:"React"}, correct:["A","B","C"]},
+    {n:19, text:"Which of the following are authentication methods?", opts:{A:"Password Authentication",B:"OTP Verification",C:"Biometric Authentication",D:"Screen Brightness"}, correct:["A","B","C"]},
+    {n:20, text:"What are the benefits of using a Database?", opts:{A:"Stores data efficiently",B:"Reduces data duplication",C:"Increases battery life",D:"Enables fast data retrieval"}, correct:["A","B","D"]}
+  ];
+
+  const answers = {}; // qn -> "A" or ["A","C"]
+
+  // ---------- Step tracker ----------
+  const stepOrder = ["auth","details","part1","part2","result"];
+  function setStep(active){
+    const idx = stepOrder.indexOf(active);
+    document.querySelectorAll('.step').forEach(el=>{
+      const i = stepOrder.indexOf(el.dataset.step);
+      el.classList.toggle('active', i===idx);
+      el.classList.toggle('done', i<idx);
+    });
+  }
+
+  function showScreen(id){
+    ["screen-auth","screen-details","screen-part1","screen-part2","screen-correcting","screen-result"].forEach(s=>{
+      document.getElementById(s).classList.toggle('hidden', s!==id);
+    });
+    window.scrollTo({top:0, behavior:'smooth'});
+  }
+
+  // ================= AUTH =================
+  const tabSignIn = document.getElementById('tabSignIn');
+  const tabSignUp = document.getElementById('tabSignUp');
+  const panelSignIn = document.getElementById('panelSignIn');
+  const panelSignUpA = document.getElementById('panelSignUpA');
+  const panelSignUpB = document.getElementById('panelSignUpB');
+
+  function activateTab(which){
+    tabSignIn.classList.toggle('active', which==='in');
+    tabSignUp.classList.toggle('active', which==='up');
+    panelSignIn.classList.toggle('hidden', which!=='in');
+    panelSignUpA.classList.toggle('hidden', which!=='up');
+    panelSignUpB.classList.add('hidden');
+  }
+  tabSignIn.onclick = ()=>activateTab('in');
+  tabSignUp.onclick = ()=>{ activateTab('up'); drawCaptcha(); };
+
+  function flashMsg(el, text, ok){
+    el.textContent = text;
+    el.className = 'msg show ' + (ok?'ok':'err');
+  }
+
+  // --- Captcha ---
+  let captchaCode = '';
+  const canvas = document.getElementById('captchaCanvas');
+  const ctx = canvas.getContext('2d');
+  function randCode(len){
+    const chars='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    let s='';
+    for(let i=0;i<len;i++) s+=chars[Math.floor(Math.random()*chars.length)];
+    return s;
+  }
+  function drawCaptcha(){
+    captchaCode = randCode(5);
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    ctx.fillStyle = '#0d1424';
+    ctx.fillRect(0,0,canvas.width,canvas.height);
+    // noise lines
+    for(let i=0;i<5;i++){
+      ctx.strokeStyle = 'rgba(217,169,78,0.25)';
+      ctx.beginPath();
+      ctx.moveTo(Math.random()*canvas.width, Math.random()*canvas.height);
+      ctx.lineTo(Math.random()*canvas.width, Math.random()*canvas.height);
+      ctx.stroke();
+    }
+    ctx.font = "22px 'JetBrains Mono', monospace";
+    ctx.textBaseline = 'middle';
+    for(let i=0;i<captchaCode.length;i++){
+      ctx.save();
+      const x = 14 + i*26;
+      const y = canvas.height/2 + (Math.random()*8-4);
+      const angle = (Math.random()*0.5-0.25);
+      ctx.translate(x,y);
+      ctx.rotate(angle);
+      ctx.fillStyle = i%2===0 ? '#D9A94E' : '#F2EEE1';
+      ctx.fillText(captchaCode[i], 0, 0);
+      ctx.restore();
+    }
+  }
+  document.getElementById('btnRefreshCaptcha').onclick = drawCaptcha;
+
+  document.getElementById('btnSignUpNext').onclick = ()=>{
+    const email = document.getElementById('suEmail').value.trim();
+    const code = document.getElementById('captchaInput').value.trim();
+    const msg = document.getElementById('suaMsg');
+    const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+    if(!emailOk){ flashMsg(msg,'Enter a valid email address.',false); return; }
+    if(code.toUpperCase() !== captchaCode){ flashMsg(msg,'Security code does not match. Try again.',false); drawCaptcha(); document.getElementById('captchaInput').value=''; return; }
+    session.email = email;
+    panelSignUpA.classList.add('hidden');
+    panelSignUpB.classList.remove('hidden');
+  };
+  document.getElementById('btnBackToA').onclick = ()=>{
+    panelSignUpB.classList.add('hidden');
+    panelSignUpA.classList.remove('hidden');
+  };
+
+  const pwRules = {
+    len: p => p.length>=8,
+    lower: p => /[a-z]/.test(p),
+    upper: p => /[A-Z]/.test(p),
+    num: p => /[0-9]/.test(p),
+    special: p => /[^A-Za-z0-9]/.test(p)
+  };
+  document.getElementById('suPw').addEventListener('input', e=>{
+    const val = e.target.value;
+    document.querySelectorAll('#pwChecklist li').forEach(li=>{
+      const rule = li.dataset.rule;
+      li.classList.toggle('ok', pwRules[rule](val));
+    });
+  });
+
+  document.getElementById('btnCreateAccount').onclick = ()=>{
+    const id = document.getElementById('suId').value.trim();
+    const pw = document.getElementById('suPw').value;
+    const pw2 = document.getElementById('suPw2').value;
+    const msg = document.getElementById('subMsg');
+    if(!id){ flashMsg(msg,'Choose a user ID.',false); return; }
+    if(DB.users[id]){ flashMsg(msg,'That user ID is already taken.',false); return; }
+    const allOk = Object.keys(pwRules).every(r=>pwRules[r](pw));
+    if(!allOk){ flashMsg(msg,'Password does not meet all requirements above.',false); return; }
+    if(pw!==pw2){ flashMsg(msg,'Passwords do not match.',false); return; }
+    DB.users[id] = { email: session.email, password: pw };
+    flashMsg(msg,'Account created! Redirecting to sign in…', true);
+    setTimeout(()=>{
+      activateTab('in');
+      document.getElementById('siId').value = id;
+      document.getElementById('siMsg').className = 'msg';
+    }, 900);
+  };
+
+  document.getElementById('btnSignIn').onclick = ()=>{
+    const id = document.getElementById('siId').value.trim();
+    const pw = document.getElementById('siPw').value;
+    const msg = document.getElementById('siMsg');
+    const user = DB.users[id];
+    if(!user || user.password!==pw){ flashMsg(msg,'Incorrect user ID or password.',false); return; }
+    session.userId = id;
+    session.email = user.email;
+    setStep('details');
+    showScreen('screen-details');
+  };
+
+  // ================= DETAILS =================
+  const hourSel = document.getElementById('dHour');
+  const minSel = document.getElementById('dMin');
+  for(let h=0; h<24; h++){ const o=document.createElement('option'); o.value=h; o.textContent=String(h).padStart(2,'0'); hourSel.appendChild(o); }
+  for(let m=0; m<60; m+=5){ const o=document.createElement('option'); o.value=m; o.textContent=String(m).padStart(2,'0'); minSel.appendChild(o); }
+  (function setDefaultTime(){
+    const now = new Date();
+    document.getElementById('dDate').value = now.toISOString().slice(0,10);
+    hourSel.value = now.getHours();
+    minSel.value = Math.round(now.getMinutes()/5)*5 % 60;
+  })();
+
+  let selectedTeam = null;
+  document.getElementById('teamSho').onclick = ()=>selectTeam('teamSho');
+  document.getElementById('teamAn').onclick = ()=>selectTeam('teamAn');
+  function selectTeam(which){
+    selectedTeam = which;
+    document.getElementById('teamSho').classList.toggle('selected', which==='teamSho');
+    document.getElementById('teamAn').classList.toggle('selected', which==='teamAn');
+  }
+
+  let candidate = { name:'', team:'', date:'', time:'' };
+  document.getElementById('btnStartTest').onclick = ()=>{
+    const name = document.getElementById('dName').value.trim();
+    const msg = document.getElementById('detailsMsg');
+    if(!name){ flashMsg(msg,'Please enter your name.',false); return; }
+    if(!selectedTeam){ flashMsg(msg,'Please select your team.',false); return; }
+    candidate.name = name;
+    candidate.team = selectedTeam==='teamSho' ? 'TEAM SHO' : 'TEAM AN/NA';
+    candidate.date = document.getElementById('dDate').value;
+    candidate.time = hourSel.value.padStart(2,'0') + ':' + minSel.value.padStart(2,'0');
+    buildPart1();
+    buildPart2();
+    setStep('part1');
+    showScreen('screen-part1');
+    startTimer();
+  };
+
+  // ================= TIMER (10 minutes total) =================
+  let remaining = 10*60;
+  let timerHandle = null;
+  function startTimer(){
+    if(timerHandle) return;
+    timerHandle = setInterval(()=>{
+      remaining--;
+      renderTimer();
+      if(remaining<=0){
+        clearInterval(timerHandle);
+        submitTest();
+      }
+    },1000);
+    renderTimer();
+  }
+  function renderTimer(){
+    const m = Math.floor(remaining/60), s = remaining%60;
+    const str = m+':'+String(s).padStart(2,'0');
+    ['timerVal','timerVal2'].forEach(id=>{
+      const el = document.getElementById(id);
+      el.textContent = str;
+      el.classList.toggle('warn', remaining<=60);
+    });
+  }
+
+  // ================= PART I (SCQ) =================
+  function buildPart1(){
+    const wrap = document.getElementById('part1Questions');
+    wrap.innerHTML = '';
+    PART1.forEach(q=>{
+      const qd = document.createElement('div');
+      qd.className = 'question';
+      qd.innerHTML = `<div class="qhead"><span class="qnum">Q${q.n}</span><div class="qtext">${q.text}</div></div>`;
+      const optsWrap = document.createElement('div');
+      Object.keys(q.opts).forEach(letter=>{
+        const opt = document.createElement('div');
+        opt.className = 'opt scq';
+        opt.innerHTML = `<div class="mark"></div><div class="oletter">${letter}</div><div>${q.opts[letter]}</div>`;
+        opt.onclick = ()=>{
+          answers[q.n] = letter;
+          optsWrap.querySelectorAll('.opt').forEach(o=>o.classList.remove('selected'));
+          opt.classList.add('selected');
+          updatePart1Progress();
+        };
+        optsWrap.appendChild(opt);
+      });
+      qd.appendChild(optsWrap);
+      wrap.appendChild(qd);
+    });
+  }
+  function updatePart1Progress(){
+    const done = PART1.filter(q=>answers[q.n]!==undefined).length;
+    document.getElementById('p1Progress').textContent = done+' / 10';
+    document.getElementById('btnToPart2').disabled = done<10;
+  }
+  document.getElementById('btnToPart2').onclick = ()=>{
+    setStep('part2');
+    showScreen('screen-part2');
+  };
+
+  // ================= PART II (MCQ) =================
+  function buildPart2(){
+    const wrap = document.getElementById('part2Questions');
+    wrap.innerHTML = '';
+    PART2.forEach(q=>{
+      answers[q.n] = [];
+      const qd = document.createElement('div');
+      qd.className = 'question';
+      qd.innerHTML = `<div class="qhead"><span class="qnum">Q${q.n}</span><div class="qtext">${q.text}</div></div>`;
+      const optsWrap = document.createElement('div');
+      Object.keys(q.opts).forEach(letter=>{
+        const opt = document.createElement('div');
+        opt.className = 'opt mcq';
+        opt.innerHTML = `<div class="mark"></div><div class="oletter">${letter}</div><div>${q.opts[letter]}</div>`;
+        opt.onclick = ()=>{
+          const set = answers[q.n];
+          const i = set.indexOf(letter);
+          if(i>-1){ set.splice(i,1); opt.classList.remove('selected'); }
+          else { set.push(letter); opt.classList.add('selected'); }
+          updatePart2Progress();
+        };
+        optsWrap.appendChild(opt);
+      });
+      qd.appendChild(optsWrap);
+      wrap.appendChild(qd);
+    });
+  }
+  function updatePart2Progress(){
+    const done = PART2.filter(q=>answers[q.n] && answers[q.n].length>0).length;
+    document.getElementById('p2Progress').textContent = done+' / 10';
+    document.getElementById('btnSubmitTest').disabled = done<10;
+  }
+  document.getElementById('btnSubmitTest').onclick = submitTest;
+
+  // ================= CORRECTION (Aryabhata) =================
+  function submitTest(){
+    if(timerHandle){ clearInterval(timerHandle); timerHandle=null; }
+    setStep('result');
+    showScreen('screen-correcting');
+    setTimeout(gradeAndShowResults, 1600);
+  }
+
+  function gradeAndShowResults(){
+    let score = 0;
+    const correctList = [];
+    const wrongList = [];
+
+    PART1.forEach(q=>{
+      const given = answers[q.n];
+      if(given === q.correct){ score++; correctList.push({n:q.n, text:q.text}); }
+      else { wrongList.push({n:q.n, text:q.text}); }
+    });
+
+    PART2.forEach(q=>{
+      const given = (answers[q.n]||[]).slice().sort().join(',');
+      const correct = q.correct.slice().sort().join(',');
+      if(given === correct){ score++; correctList.push({n:q.n, text:q.text}); }
+      else { wrongList.push({n:q.n, text:q.text}); }
+    });
+
+    const pct = Math.round((score/20)*100);
+    document.getElementById('scoreNum').textContent = score;
+    document.getElementById('scorePct').textContent = pct+'%';
+    const pctEl = document.getElementById('scorePct');
+    pctEl.style.background = pct>=50 ? 'rgba(51,168,118,0.15)' : 'rgba(225,92,92,0.15)';
+    pctEl.style.color = pct>=50 ? 'var(--success)' : 'var(--danger)';
+
+    document.getElementById('resultCandidate').textContent = candidate.name + ' · ' + candidate.team;
+    document.getElementById('resultMeta').textContent = 'Evaluated on ' + candidate.date + ' at ' + candidate.time + ' — corrected by Aryabhata';
+
+    const colCorrect = document.getElementById('colCorrect');
+    const colWrong = document.getElementById('colWrong');
+    colCorrect.innerHTML = correctList.length ? correctList.map(i=>
+      `<div class="result-item"><span class="ico">✓</span><span class="qn">Q${i.n}</span><span>${truncate(i.text,42)}</span></div>`
+    ).join('') : '<div class="empty-note">No correct answers.</div>';
+    colWrong.innerHTML = wrongList.length ? wrongList.map(i=>
+      `<div class="result-item"><span class="ico">✗</span><span class="qn">Q${i.n}</span><span>${truncate(i.text,42)}</span></div>`
+    ).join('') : '<div class="empty-note">No wrong answers — perfect score!</div>';
+
+    showScreen('screen-result');
+  }
+  function truncate(s,n){ return s.length>n ? s.slice(0,n-1)+'…' : s; }
+
+  document.getElementById('btnRestart').onclick = ()=>{
+    Object.keys(answers).forEach(k=>delete answers[k]);
+    remaining = 10*60;
+    document.querySelectorAll('.opt.selected').forEach(o=>o.classList.remove('selected'));
+    document.getElementById('btnToPart2').disabled = true;
+    document.getElementById('btnSubmitTest').disabled = true;
+    document.getElementById('p1Progress').textContent = '0 / 10';
+    document.getElementById('p2Progress').textContent = '0 / 10';
+    setStep('details');
+    showScreen('screen-details');
+  };
+
+  // init
+  setStep('auth');
+  showScreen('screen-auth');
+  drawCaptcha();
+})();
+</script>
+
+
+</body></html>
